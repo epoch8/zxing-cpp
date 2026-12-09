@@ -29,7 +29,11 @@ list(APPEND PUBLIC_HEADERS
     "${wrapper}/ZXIErrors.h"
     "${wrapper}/ZXing.h")
 target_sources(ZXing PRIVATE ${PUBLIC_HEADERS})
-target_link_libraries(ZXing PRIVATE "${opencv}/opencv2" -lz
+# DmtxDetector links a different OpenCV ABI. Keep this archive's symbols private
+# so clients cannot bind to it when linking against the ZXing framework.
+target_link_options(ZXing PRIVATE "LINKER:-load_hidden,${opencv}/opencv2")
+set_property(TARGET ZXing APPEND PROPERTY LINK_DEPENDS "${opencv}/opencv2")
+target_link_libraries(ZXing PRIVATE -lz
     "-framework Foundation" "-framework CoreGraphics" "-framework Accelerate")
 set_target_properties(ZXing PROPERTIES
     PUBLIC_HEADER "${PUBLIC_HEADERS}"
